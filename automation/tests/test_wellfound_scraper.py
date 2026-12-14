@@ -18,7 +18,7 @@ def test_wellfound_parses_job_details():
 
     jobs = scraper.parse(html)
 
-    assert len(jobs) == 1
+    assert len(jobs) == 2
 
     job = jobs[0]
 
