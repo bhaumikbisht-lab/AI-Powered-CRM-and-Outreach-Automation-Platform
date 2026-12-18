@@ -237,7 +237,7 @@ class TestLoadRegistryFromDbWithSeedData:
         finally:
             _SCRAPER_CLASS_MAP["naukri"] = original
 
-    def test_all_seven_enabled_seed_sources_can_appear_when_all_registered(self):
+    def test_all_eight_enabled_seed_sources_can_appear_when_all_registered(self):
         """
         If every scraper is registered, all 7 enabled seed sources appear.
         """
