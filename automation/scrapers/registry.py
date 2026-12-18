@@ -49,11 +49,12 @@ _SCRAPER_CLASS_MAP: Dict[str, Optional[Type[BaseScraper]]] = {
     "apna": None,          # BE-27
     "workindia": None,     # BE-28
     "shine": None,         # BE-29
-   "hackathons": None,     # BE-30
+    "hackathons": None,     # BE-30
     "college_tpo": None,    # BE-31
     "startups": None,       # BE-32
     "freshersworld": None,  # BE-73
 }
+
 
 class SourceConfigurationError(ValueError):
     """
