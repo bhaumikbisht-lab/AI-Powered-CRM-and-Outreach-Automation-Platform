@@ -227,8 +227,8 @@ export async function getLeadById(id) {
  *
  * Mock mode (VITE_USE_MOCKS=true) serves the sampleUsers fixture and records
  * the assignment in the mock dataset, so the flow demos fully offline.
- * As with listLeads, a NETWORK_ERROR (backend unreachable) falls back to the
- * fixtures; real HTTP errors (401/403/404/409/500) are surfaced, not hidden.
+ * Outside mock mode every error is surfaced, including NETWORK_ERROR when
+ * the backend is unreachable, so the modal never shows a fake success.
  * ------------------------------------------------------------------------- */
 
 function normalizeTeamMembers(data) {
@@ -267,16 +267,8 @@ export async function searchTeamMembers(search = '') {
     return searchMockTeamMembers(query)
   }
 
-  try {
-    const data = await apiClient(`/users?search=${encodeURIComponent(query)}`)
-    return normalizeTeamMembers(data)
-  } catch (err) {
-    if (err?.code === 'NETWORK_ERROR') {
-      console.warn('Backend unavailable, falling back to offline fixtures:', err)
-      return searchMockTeamMembers(query)
-    }
-    throw err
-  }
+  const data = await apiClient(`/users?search=${encodeURIComponent(query)}`)
+  return normalizeTeamMembers(data)
 }
 
 /**
@@ -298,24 +290,10 @@ export async function assignLead(leadId, userId) {
     return { ...MOCK_DATASET[index] }
   }
 
-  try {
-    const data = await apiClient(`/leads/${encodeURIComponent(leadId)}/assign`, {
-      method: 'POST',
-      body: JSON.stringify({ user_id: userId }),
-    })
-    const updated = data?.lead || data || {}
-    return { id: leadId, ...updated, assigned_to: updated.assigned_to ?? userId }
-  } catch (err) {
-    if (err?.code === 'NETWORK_ERROR') {
-      // Backend unreachable: keep the offline demo usable, same as listLeads.
-      console.warn('Backend unavailable, assigning against offline fixtures:', err)
-      const index = MOCK_DATASET.findIndex((lead) => lead.id === leadId)
-      if (index !== -1) {
-        MOCK_DATASET[index] = { ...MOCK_DATASET[index], assigned_to: userId }
-        return { ...MOCK_DATASET[index] }
-      }
-      return { id: leadId, assigned_to: userId }
-    }
-    throw err
-  }
+  const data = await apiClient(`/leads/${encodeURIComponent(leadId)}/assign`, {
+    method: 'POST',
+    body: JSON.stringify({ user_id: userId }),
+  })
+  const updated = data?.lead || data || {}
+  return { id: leadId, ...updated, assigned_to: updated.assigned_to ?? userId }
 }
