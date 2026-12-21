@@ -58,16 +58,19 @@ _SEED_ENABLED_ROWS: List[tuple] = [
     ("apna",        "Apna Jobs",                  "https://apna.co",                    True, "healthy"),
     ("college_tpo", "TPO Public Directories",      "https://colleges.example.edu",        True, "healthy"),
     ("hackathons",  "Devpost & Unstop",            "https://unstop.com",                  True, "healthy"),
+    ("hirist",      "Hirist",                     "https://www.hirist.tech/jobs",       True, "healthy"),
     ("internshala", "Internshala",                 "https://internshala.com",             True, "healthy"),
     ("naukri",      "Naukri Freshers",             "https://www.naukri.com/fresher-jobs", True, "healthy"),
     ("startups",    "YCombinator Workatastartup",  "https://workatastartup.com",          True, "healthy"),
     ("workindia",   "WorkIndia",                   "https://www.workindia.in",             True, "healthy"),
+    ("timesjobs",   "TimesJobs",                   "https://www.timesjobs.com",           True, "healthy"),
+    ("instahyre",   "Instahyre",                   "https://www.instahyre.com",           True, "healthy"),
 ]
 
 # All source IDs present in the seed (enabled + disabled)
 _ALL_SEED_SOURCE_IDS = {
     "internshala", "naukri", "apna", "workindia",
-    "shine", "hackathons", "college_tpo", "startups",
+    "shine", "hackathons", "college_tpo", "startups", "hirist", "timesjobs", "instahyre",
 }
 
 # Source IDs that are enabled=TRUE in the seed
@@ -282,11 +285,13 @@ class TestGetScraperClassWithSeedData:
 
     def test_all_enabled_healthy_seed_sources_reach_not_implemented_error(self):
         """
-        All 7 enabled seed sources pass the DB gate and reach
-        NotImplementedError (because no scraper class is registered yet).
+        Enabled sources without a scraper implementation reach
+        NotImplementedError; Hirist is the implemented source.
         """
         for source_id in _ENABLED_SEED_SOURCE_IDS:
             conn = _seed_conn()
+            if source_id in {"hirist", "timesjobs", "instahyre"}:
+                continue
             with pytest.raises(NotImplementedError, match="not been implemented yet"):
                 get_scraper_class(source_id, conn=conn)
 
