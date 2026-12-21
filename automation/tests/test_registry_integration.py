@@ -65,6 +65,7 @@ _SEED_ENABLED_ROWS: List[tuple] = [
     ("workindia",   "WorkIndia",                   "https://www.workindia.in",             True, "healthy"),
     ("timesjobs",   "TimesJobs",                   "https://www.timesjobs.com",           True, "healthy"),
     ("instahyre",   "Instahyre",                   "https://www.instahyre.com",           True, "healthy"),
+    ("freshersworld", "Freshersworld", "https://www.freshersworld.com", True, "healthy"),
 ]
 
 # All source IDs present in the seed (enabled + disabled)
@@ -240,7 +241,7 @@ class TestLoadRegistryFromDbWithSeedData:
         finally:
             _SCRAPER_CLASS_MAP["naukri"] = original
 
-    def test_all_seven_enabled_seed_sources_can_appear_when_all_registered(self):
+    def test_all_eleven_enabled_seed_sources_can_appear_when_all_registered(self):
         """
         If every scraper is registered, all 7 enabled seed sources appear.
         """
@@ -291,7 +292,7 @@ class TestGetScraperClassWithSeedData:
         """
         for source_id in _ENABLED_SEED_SOURCE_IDS:
             conn = _seed_conn()
-            if source_id in {"hirist", "timesjobs", "instahyre"}:
+            if source_id in {"hirist", "timesjobs", "instahyre", "freshersworld"}:
                 continue
             with pytest.raises(NotImplementedError, match="not been implemented yet"):
                 get_scraper_class(source_id, conn=conn)
