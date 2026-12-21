@@ -119,8 +119,7 @@ class JobHTMLParser(HTMLParser):
             self.field_stack = []
 
     def handle_startendtag(self, tag, attrs):
-        if self.current_job is not None and tag not in self.VOID_TAGS:
-            self.card_depth -= 1
+        pass
 
 
 class FreshersworldScraper(BaseScraper):
@@ -176,7 +175,7 @@ class FreshersworldScraper(BaseScraper):
                 experience[1] if experience else None
             )
             job["salary_text"] = (
-                salary["original"] if salary else None
+                salary["normalized"] if salary else None
             )
             job["location"] = location
 
