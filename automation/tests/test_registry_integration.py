@@ -70,7 +70,8 @@ _SEED_ENABLED_ROWS: List[tuple] = [
 # All source IDs present in the seed (enabled + disabled)
 _ALL_SEED_SOURCE_IDS = {
     "internshala", "naukri", "apna", "workindia",
-    "shine", "hackathons", "college_tpo", "startups", "hirist", "timesjobs", "instahyre",
+    "shine", "hackathons", "college_tpo", "startups",
+    "hirist", "timesjobs", "instahyre", "freshersworld",
 }
 
 # Source IDs that are enabled=TRUE in the seed

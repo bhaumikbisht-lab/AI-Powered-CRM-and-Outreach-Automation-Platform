@@ -1,3 +1,4 @@
+
 from pathlib import Path
 
 from automation.scrapers.sources.freshersworld import FreshersworldScraper
@@ -33,3 +34,9 @@ def test_freshersworld_scraper_parses_fixture():
     assert first_job["source_url"].endswith(
         "/job/python-developer-intern"
     )
+
+
+def test_freshersworld_scraper_is_registered():
+    from automation.scrapers.registry import _SCRAPER_CLASS_MAP
+
+    assert _SCRAPER_CLASS_MAP["freshersworld"] is FreshersworldScraper

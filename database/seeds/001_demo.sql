@@ -42,7 +42,8 @@ INSERT INTO sources (id, name, base_url, is_enabled, permitted_use_note, status)
     ('startups', 'YCombinator Workatastartup', 'https://workatastartup.com', true, 'Early stage founder hiring', 'healthy'),
     ('hirist', 'Hirist', 'https://www.hirist.tech/jobs', true, 'Public 0-2 year technology job listings', 'healthy'),
     ('timesjobs', 'TimesJobs', 'https://www.timesjobs.com', true, 'Public fresher and entry-level job listings', 'healthy'),
-    ('instahyre', 'Instahyre', 'https://www.instahyre.com', true, 'Public tech job listings', 'healthy')
+    ('instahyre', 'Instahyre', 'https://www.instahyre.com', true, 'Public tech job listings', 'healthy'),
+    ('freshersworld', 'Freshersworld', 'https://www.freshersworld.com', true, 'Public fresher and entry-level job listings', 'healthy')
 ON CONFLICT (id) DO NOTHING;
 
 -- 3. Insert Demo Organizations
