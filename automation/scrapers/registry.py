@@ -192,8 +192,6 @@ def load_registry_from_db(conn: psycopg.Connection) -> Dict[str, dict]:
     db_sources = fetch_enabled_sources(conn)
     registry: Dict[str, dict] = {}
 
-    for source_id in _SCRAPER_MODULES:
-        _load_scraper_module(source_id)
 
     for source_id, scraper_cls in _SCRAPER_CLASS_MAP.items():
 
