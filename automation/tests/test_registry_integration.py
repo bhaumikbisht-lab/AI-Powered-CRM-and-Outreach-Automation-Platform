@@ -1,4 +1,4 @@
-﻿"""
+"""
 Integration-style tests for automation/scrapers/registry.py (BE-22).
 
 These tests exercise ``load_registry_from_db`` and ``run_scraper`` using
@@ -12,8 +12,13 @@ Seed data reference (database/seeds/001_demo.sql):
     ('workindia',   'WorkIndia',                 is_enabled=True,  status='healthy')
     ('shine',       'Shine Freshers',            is_enabled=False, status='healthy')  <- disabled
     ('hackathons',  'Devpost & Unstop',          is_enabled=True,  status='healthy')
+    ('hirist',      'Hirist',                     is_enabled=True,  status='healthy')
+    ('timesjobs',   'TimesJobs',                   is_enabled=True,  status='healthy')
+    ('wellfound',   'Wellfound',                   is_enabled=True,  status='healthy')
+    ('instahyre',   'Instahyre',                   is_enabled=True,  status='healthy')
     ('college_tpo', 'TPO Public Directories',    is_enabled=True,  status='healthy')
     ('startups',    'YCombinator Workatastartup',is_enabled=True,  status='healthy')
+
 
 Key contract being tested:
   - ``load_registry_from_db`` only returns sources that are approved, enabled,
@@ -52,7 +57,7 @@ from automation.scrapers.registry import (
 # Shared helpers / seed data mirrors
 # ---------------------------------------------------------------------------
 
-# Mirror of 001_demo.sql sources rows ΓÇö only the enabled ones (WHERE is_enabled = TRUE).
+# Mirror of 001_demo.sql sources rows — only the enabled ones (WHERE is_enabled = TRUE).
 # 'shine' is excluded because is_enabled=FALSE in the seed.
 _SEED_ENABLED_ROWS: List[tuple] = [
     ("apna",        "Apna Jobs",                  "https://apna.co",                    True, "healthy"),
@@ -63,25 +68,17 @@ _SEED_ENABLED_ROWS: List[tuple] = [
     ("naukri",      "Naukri Freshers",             "https://www.naukri.com/fresher-jobs", True, "healthy"),
     ("startups",    "YCombinator Workatastartup",  "https://workatastartup.com",          True, "healthy"),
     ("workindia",   "WorkIndia",                   "https://www.workindia.in",             True, "healthy"),
+    ("wellfound",   "Wellfound",                   "https://wellfound.com",                 True, "healthy"),
     ("timesjobs",   "TimesJobs",                   "https://www.timesjobs.com",           True, "healthy"),
     ("instahyre",   "Instahyre",                   "https://www.instahyre.com",           True, "healthy"),
 ]
 
-# All source IDs present in the seed (enabled + disabled)
+
 # All source IDs present in the seed (enabled + disabled)
 _ALL_SEED_SOURCE_IDS = {
-    "internshala",
-    "naukri",
-    "apna",
-    "workindia",
-    "shine",
-    "hackathons",
-    "college_tpo",
-    "startups",
-    "wellfound",
-    "hirist",
-    "timesjobs",
-    "instahyre",
+    "internshala", "naukri", "apna", "workindia",
+    "shine", "hackathons", "college_tpo", "startups",
+    "wellfound", "hirist", "timesjobs", "instahyre",
 }
 
 # Source IDs that are enabled=TRUE in the seed
@@ -124,7 +121,7 @@ def _make_scraper_class(name: str = "MockScraper") -> type:
 
 
 # ---------------------------------------------------------------------------
-# Integration: load_registry_from_db ΓÇö runnable-only invariant with seed data
+# Integration: load_registry_from_db — runnable-only invariant with seed data
 # ---------------------------------------------------------------------------
 
 class TestLoadRegistryFromDbWithSeedData:
@@ -134,12 +131,12 @@ class TestLoadRegistryFromDbWithSeedData:
 
     Because no BE-25..32 scrapers are implemented yet, tests must register
     mock classes before calling load_registry_from_db.  This mirrors real
-    usage ΓÇö the function is only meaningful after register_scraper() is called.
+    usage — the function is only meaningful after register_scraper() is called.
     """
 
     def test_empty_when_all_scrapers_unimplemented(self):
         """
-        Before any register_scraper call, load_registry_from_db must be empty ΓÇö
+        Before any register_scraper call, load_registry_from_db must be empty —
         even when the DB returns all seed rows.
         """
         originals = dict(_SCRAPER_CLASS_MAP)
@@ -201,7 +198,7 @@ class TestLoadRegistryFromDbWithSeedData:
             result = load_registry_from_db(conn)
             for source_id, entry in result.items():
                 assert entry["scraper_cls"] is not None, (
-                    f"Entry '{source_id}' leaked scraper_cls=None ΓÇö runnable invariant violated"
+                    f"Entry '{source_id}' leaked scraper_cls=None — runnable invariant violated"
                 )
         finally:
             _SCRAPER_CLASS_MAP.update(originals)
@@ -301,7 +298,7 @@ class TestGetScraperClassWithSeedData:
         """
         for source_id in _ENABLED_SEED_SOURCE_IDS:
             conn = _seed_conn()
-            if source_id in {"hirist", "timesjobs", "instahyre"}:
+            if source_id in {"hirist", "timesjobs", "instahyre", "wellfound"}:
                 continue
             with pytest.raises(NotImplementedError, match="not been implemented yet"):
                 get_scraper_class(source_id, conn=conn)
@@ -347,7 +344,7 @@ class TestGetScraperClassWithSeedData:
 
 
 # ---------------------------------------------------------------------------
-# Integration: run_scraper ΓÇö atomic enforcement with seed data
+# Integration: run_scraper — atomic enforcement with seed data
 # ---------------------------------------------------------------------------
 
 class TestRunScraperWithSeedData:
@@ -362,7 +359,7 @@ class TestRunScraperWithSeedData:
             run_scraper("linkedin", conn=conn)
 
     def test_run_scraper_rejects_disabled_seed_source(self):
-        """'shine' is disabled in the seed ΓÇö run_scraper must refuse it."""
+        """'shine' is disabled in the seed — run_scraper must refuse it."""
         conn = _seed_conn()
         with pytest.raises(SourceConfigurationError, match="no corresponding row"):
             run_scraper("shine", conn=conn)
@@ -409,7 +406,7 @@ class TestRunScraperWithSeedData:
     def test_run_scraper_injects_base_url_from_single_atomic_db_read(self):
         """
         Verifies that the base_url comes from the same DB snapshot as validation
-        ΓÇö not a separate second query ΓÇö by checking the injected value exactly
+        — not a separate second query — by checking the injected value exactly
         matches the seed row.
         """
         captured = {}
@@ -483,7 +480,7 @@ class TestStaticRegistryVsSeedData:
 
     def test_disabled_seed_source_still_approved_in_registry(self):
         """
-        'shine' is disabled in the DB but still approved in the static map ΓÇö
+        'shine' is disabled in the DB but still approved in the static map —
         approval and enablement are separate concerns.
         """
         for source_id in _DISABLED_SEED_SOURCE_IDS:
