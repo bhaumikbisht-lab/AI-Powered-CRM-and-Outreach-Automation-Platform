@@ -28,6 +28,7 @@ Enforcement rules:
 import importlib
 import logging
 import os
+import sys
 from typing import Dict, List, Optional, Tuple, Type
 
 import psycopg
@@ -77,8 +78,12 @@ class SourceConfigurationError(ValueError):
 def _load_scraper_module(source_id: str) -> None:
     """Import an implemented scraper module so it can self-register."""
     module_name = _SCRAPER_MODULES.get(source_id)
+
     if module_name and _SCRAPER_CLASS_MAP[source_id] is None:
-        importlib.import_module(module_name)
+        if module_name in sys.modules:
+            importlib.reload(sys.modules[module_name])
+        else:
+            importlib.import_module(module_name)
 
 
 # ---------------------------------------------------------------------------
@@ -270,6 +275,9 @@ def load_registry_from_db(conn: psycopg.Connection) -> Dict[str, dict]:
     db_sources = fetch_enabled_sources(conn)
     registry: Dict[str, dict] = {}
 
+    # Load implemented scraper modules so they can self-register.
+    for source_id in _SCRAPER_MODULES:
+        _load_scraper_module(source_id)
 
     for source_id, scraper_cls in _SCRAPER_CLASS_MAP.items():
         # Exclude sources whose scraper class is not yet implemented.

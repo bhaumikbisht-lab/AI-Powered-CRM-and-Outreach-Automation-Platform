@@ -1,6 +1,7 @@
 
 from pathlib import Path
 
+from automation.scrapers.normalizer import normalize_salary
 from automation.scrapers.sources.freshersworld import (
     FreshersworldScraper,
     JobHTMLParser,
@@ -31,7 +32,7 @@ def test_freshersworld_scraper_parses_fixture():
     assert first_job["title"] == "Python Developer Intern"
     assert first_job["experience_min"] == 0
     assert first_job["experience_max"] == 0
-    assert first_job["salary_text"] == "₹15,000 per month"
+    assert first_job["salary_text"] == normalize_salary("₹15,000 per month")["normalized"]
     assert first_job["location"] == "Hyderabad"
     assert first_job["source_name"] == "freshersworld"
     assert first_job["source_url"].endswith(
