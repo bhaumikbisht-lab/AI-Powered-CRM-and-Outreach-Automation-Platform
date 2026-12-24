@@ -54,14 +54,13 @@ _SCRAPER_CLASS_MAP: Dict[str, Optional[Type[BaseScraper]]] = {
     "college_tpo": None,   # BE-31
     "startups": None,      # BE-32
     "timesjobs": None,     # BE-72
-    "instahyre": None,     # BE-70
+    "instahyre": None,     # BE-70  
     "hirist": None,        # BE-69
     "indeed_in": None,     # BE-74
 }
 
 _SCRAPER_MODULES = {
-    "hirist": "automation.scrapers.sources.hirist",
-    "timesjobs": "automation.scrapers.sources.timesjobs",
+    "cutshort": "automation.scrapers.sources.cutshort",
 }
 
 
