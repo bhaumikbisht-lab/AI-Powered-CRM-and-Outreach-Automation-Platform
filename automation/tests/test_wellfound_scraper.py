@@ -75,3 +75,22 @@ def test_wellfound_does_not_duplicate_startup_without_own_job():
     assert jobs[0]["source_url"] == (
         "https://wellfound.com/jobs/junior-backend-developer"
     )
+
+
+def test_wellfound_normalizes_relative_and_absolute_links():
+    html = """
+    <div data-test="StartupResult">
+        <div data-test="StartupName">CodeWorks</div>
+        <div data-test="JobListing">
+            <h3 data-test="JobTitle">Backend Engineer</h3>
+            <a href="jobs/backend-engineer">View Job</a>
+        </div>
+    </div>
+    """
+
+    jobs = WellfoundScraper(
+        source_id="wellfound",
+        base_url="https://wellfound.com",
+    ).parse(html)
+
+    assert jobs[0]["source_url"] == "https://wellfound.com/jobs/backend-engineer"

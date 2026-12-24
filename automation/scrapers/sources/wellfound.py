@@ -8,8 +8,14 @@ Extracts publicly available job listings from Wellfound.
 import logging
 import requests
 from typing import Any, Dict, List
+from urllib.parse import urljoin
 
-from automation.scrapers.base import BaseScraper
+from automation.scrapers.base import (
+    AccessDeniedError,
+    BaseScraper,
+    NetworkTimeoutError,
+    RateLimitedError,
+)
 from automation.scrapers.normalizer import (
     normalize_experience,
     normalize_location,
@@ -36,7 +42,25 @@ class WellfoundScraper(BaseScraper):
 
     def fetch(self, url: str) -> str:
         """Fetch publicly accessible job listing HTML."""
-        response = self.session.get(url, timeout=20)
+        try:
+            response = self.session.get(url, timeout=20)
+        except requests.Timeout as exc:
+            raise NetworkTimeoutError(
+                f"Timeout fetching Wellfound URL '{url}': {exc}"
+            ) from exc
+        except requests.RequestException as exc:
+            raise NetworkTimeoutError(
+                f"Network error fetching Wellfound URL '{url}': {exc}"
+            ) from exc
+
+        if response.status_code == 429:
+            raise RateLimitedError(
+                f"HTTP 429 rate limited by Wellfound for '{url}'."
+            )
+        if response.status_code == 403:
+            raise AccessDeniedError(
+                f"HTTP 403 forbidden by Wellfound for '{url}'."
+            )
         response.raise_for_status()
         return response.text
 
@@ -145,13 +169,20 @@ class WellfoundScraper(BaseScraper):
                     link_tag.get("href") if link_tag else None
                 )
 
-                if source_url and source_url.startswith("/"):
-                    source_url = "https://wellfound.com" + source_url
+                if source_url:
+                    source_url = urljoin("https://wellfound.com/", source_url)
+
+                description_card = BeautifulSoup(str(card), "html.parser")
+                if card.get("data-test") != "JobListing":
+                    for nested_card in description_card.select(
+                        '[data-test="JobListing"]'
+                    ):
+                        nested_card.decompose()
 
                 jobs.append({
                     "organization_name": organization,
                     "title": title,
-                    "description": card.get_text(" ", strip=True),
+                    "description": description_card.get_text(" ", strip=True),
                     "experience_min": experience[0] if experience else None,
                     "experience_max": experience[1] if experience else None,
                     "salary_text": salary_text,
