@@ -60,8 +60,7 @@ _SCRAPER_CLASS_MAP: Dict[str, Optional[Type[BaseScraper]]] = {
 }
 
 _SCRAPER_MODULES = {
-    "hirist": "automation.scrapers.sources.hirist",
-    "timesjobs": "automation.scrapers.sources.timesjobs",
+    "cutshort": "automation.scrapers.sources.cutshort",
 }
 
 

@@ -16,6 +16,7 @@
  */
 import { apiClient } from './client'
 import { MOCK_LEADS } from '../mocks/sampleLeads'
+import { MOCK_USERS } from '../mocks/sampleUsers'
 
 export const DEFAULT_PAGE_SIZE = 25
 export const MAX_PAGE_SIZE = 100
@@ -211,4 +212,88 @@ export async function getLeadById(id) {
     }
     throw err
   }
+}
+
+/* ----------------------------------------------------------------------------
+ * Lead assignment (FE-37, depends on BE-63)
+ *
+ * BE-63 is not on main yet and neither endpoint is in contracts/openapi.yaml,
+ * so these are built contract-first against the FE-37 ticket:
+ *   GET  /users?search=<name>     -> User[] or { items: User[] }
+ *                                    User = { id, name, email, role, is_active }
+ *   POST /leads/{id}/assign       body { user_id } (same field name the
+ *                                    existing /leads/{id}/claim contract uses)
+ *                                 -> updated lead with assigned_to set
+ *
+ * Mock mode (VITE_USE_MOCKS=true) serves the sampleUsers fixture and records
+ * the assignment in the mock dataset, so the flow demos fully offline.
+ * Outside mock mode every error is surfaced, including NETWORK_ERROR when
+ * the backend is unreachable, so the modal never shows a fake success.
+ * ------------------------------------------------------------------------- */
+
+function normalizeTeamMembers(data) {
+  const items = Array.isArray(data)
+    ? data
+    : Array.isArray(data?.items)
+      ? data.items
+      : Array.isArray(data?.users)
+        ? data.users
+        : []
+  // Only active team members can be assigned leads. `is_active` may be
+  // omitted by older payloads, so only an explicit false excludes a member.
+  return items.filter((member) => member && member.id && member.is_active !== false)
+}
+
+function searchMockTeamMembers(search) {
+  const query = (search || '').trim().toLowerCase()
+  return normalizeTeamMembers(MOCK_USERS).filter(
+    (member) =>
+      !query ||
+      `${member.name} ${member.email || ''}`.toLowerCase().includes(query)
+  )
+}
+
+/**
+ * Search active team members for the assign-lead dropdown (FE-37).
+ *
+ * @param {string} [search]  Name/email fragment; empty returns everyone active.
+ * @returns {Promise<Array<{id: string, name: string, email?: string, role?: string}>>}
+ */
+export async function searchTeamMembers(search = '') {
+  const query = (search || '').trim()
+
+  if (USE_MOCKS) {
+    await new Promise((resolve) => setTimeout(resolve, 150))
+    return searchMockTeamMembers(query)
+  }
+
+  const data = await apiClient(`/users?search=${encodeURIComponent(query)}`)
+  return normalizeTeamMembers(data)
+}
+
+/**
+ * Assign a lead to a team member (FE-37); it then appears in that member's
+ * My Leads workspace.
+ *
+ * @param {string} leadId
+ * @param {string} userId  Team member id from searchTeamMembers.
+ * @returns {Promise<Object>} The updated lead, with assigned_to set.
+ */
+export async function assignLead(leadId, userId) {
+  if (USE_MOCKS) {
+    await new Promise((resolve) => setTimeout(resolve, 150))
+    const index = MOCK_DATASET.findIndex((lead) => lead.id === leadId)
+    if (index === -1) {
+      throw new Error(`Lead '${leadId}' not found`)
+    }
+    MOCK_DATASET[index] = { ...MOCK_DATASET[index], assigned_to: userId }
+    return { ...MOCK_DATASET[index] }
+  }
+
+  const data = await apiClient(`/leads/${encodeURIComponent(leadId)}/assign`, {
+    method: 'POST',
+    body: JSON.stringify({ user_id: userId }),
+  })
+  const updated = data?.lead || data || {}
+  return { id: leadId, ...updated, assigned_to: updated.assigned_to ?? userId }
 }

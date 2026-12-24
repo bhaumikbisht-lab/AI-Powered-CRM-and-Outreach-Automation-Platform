@@ -3,6 +3,8 @@ import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight } from 'luci
 import { Badge } from '../../components/ui/Badge'
 import { ScoreBadge } from '../../components/score/ScoreBadge'
 import { Spinner, EmptyState, ErrorBanner } from '../../components/feedback/Spinner'
+import { AssignLeadModal } from './AssignLeadModal'
+import { ROLES } from '../../utils/roles'
 import {
   listLeads,
   DEFAULT_PAGE_SIZE,
@@ -21,6 +23,9 @@ import {
  *  - filters           Optional object forwarded to the API as query params (used by FE-10).
  *                      Changing it resets the table to page 1.
  *  - currentUserId     Used to render "You" in the Assigned To column.
+ *  - currentUserRole   FE-37: only the admin role sees the per-row "Assign"
+ *                      button. Falls back to the role stored in
+ *                      localStorage `auth_user` (set at login) when omitted.
  *  - selectedId        Optional id of the currently open lead, highlighted in the table.
  *  - refreshKey        Change this value to force a re-fetch of the current page.
  *  - initialPageSize   Defaults to 25 (max 100, per contracts/openapi.yaml).
@@ -107,6 +112,13 @@ const TABLE_CSS = `
 .lt-page-btn[aria-current="page"] {
   background: var(--color-primary); border-color: var(--color-primary); color: #fff; font-weight: 600;
 }
+.lt-assign-btn {
+  padding: 6px 12px; border: 1px solid var(--color-border);
+  border-radius: var(--radius-md); background: var(--color-bg-surface);
+  color: var(--color-primary); font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.lt-assign-btn:hover { border-color: var(--color-primary); background: var(--color-primary-light); }
+.lt-assign-btn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 .lt-size-select {
   height: 32px; padding: 0 8px; border: 1px solid var(--color-border);
   border-radius: var(--radius-md); background: var(--color-bg-surface);
@@ -163,10 +175,19 @@ function SortIcon({ active, order }) {
  * Component
  * ------------------------------------------------------------------------- */
 
+function storedUserRole() {
+  try {
+    return JSON.parse(localStorage.getItem('auth_user') || 'null')?.role || null
+  } catch {
+    return null
+  }
+}
+
 export function LeadTable({
   onSelect,
   filters,
   currentUserId,
+  currentUserRole,
   selectedId,
   refreshKey = 0,
   initialPageSize = DEFAULT_PAGE_SIZE,
@@ -178,6 +199,13 @@ export function LeadTable({
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const [assignTarget, setAssignTarget] = useState(null)
+
+  // FE-37: assigning leads to team members is admin-only (FE-08 roles).
+  // An explicit null role means auth is still loading: never flash the
+  // button. Only an omitted prop falls back to the stored login role.
+  const effectiveRole = currentUserRole === undefined ? storedUserRole() : currentUserRole
+  const isAdmin = effectiveRole === ROLES.ADMIN
 
   // Reset to page 1 whenever the filters change (adjusting state during render
   // avoids a wasted fetch for the old page).
@@ -238,6 +266,27 @@ export function LeadTable({
     setPage(1)
   }
 
+  function handleAssigned(updatedLead, member) {
+    // Update the row in place so assigned_to reflects the new owner
+    // without a full reload; keep the member's name for display.
+    setData((prev) =>
+      prev
+        ? {
+            ...prev,
+            items: prev.items.map((lead) =>
+              lead.id === updatedLead.id
+                ? {
+                    ...lead,
+                    assigned_to: updatedLead.assigned_to ?? member.id,
+                    assigned_to_name: member.name,
+                  }
+                : lead
+            ),
+          }
+        : prev
+    )
+  }
+
   function handleRowKeyDown(e, leadId, lead) {
     if (e.target !== e.currentTarget) return
     if (e.key === 'Enter' || e.key === ' ') {
@@ -291,6 +340,13 @@ export function LeadTable({
           <table className="lt-table" aria-busy={loading}>
             <thead>
               <tr>
+                {isAdmin && (
+                  <th className="lt-th" scope="col">
+                    <span className="lt-sort-btn" style={{ cursor: 'default' }}>
+                      Actions
+                    </span>
+                  </th>
+                )}
                 {COLUMNS.map((col) => {
                   const active = sortBy === col.key
                   const ariaSort = active ? (sortOrder === 'asc' ? 'ascending' : 'descending') : 'none'
@@ -322,6 +378,21 @@ export function LeadTable({
                     onClick={() => onSelect?.(lead.id, lead)}
                     onKeyDown={(e) => handleRowKeyDown(e, lead.id, lead)}
                   >
+                    {isAdmin && (
+                      <td className="lt-td lt-nowrap">
+                        <button
+                          type="button"
+                          className="lt-assign-btn"
+                          aria-label={`Assign ${lead.title} at ${lead.organization_name}`}
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            setAssignTarget(lead)
+                          }}
+                        >
+                          Assign
+                        </button>
+                      </td>
+                    )}
                     <td className="lt-td" style={{ fontWeight: 600 }}>
                       {lead.organization_name}
                     </td>
@@ -352,7 +423,10 @@ export function LeadTable({
                         <Badge variant="success">You</Badge>
                       ) : lead.assigned_to ? (
                         <span style={{ color: 'var(--color-text-muted)' }} title={lead.assigned_to}>
-                          {lead.assigned_to.length > 10 ? `${lead.assigned_to.slice(0, 8)}…` : lead.assigned_to}
+                          {lead.assigned_to_name ||
+                            (lead.assigned_to.length > 10
+                              ? `${lead.assigned_to.slice(0, 8)}…`
+                              : lead.assigned_to)}
                         </span>
                       ) : (
                         <span style={{ color: 'var(--color-text-light)' }}>Unassigned</span>
@@ -371,6 +445,15 @@ export function LeadTable({
             </tbody>
           </table>
         </div>
+      )}
+
+      {isAdmin && (
+        <AssignLeadModal
+          lead={assignTarget}
+          isOpen={!!assignTarget}
+          onClose={() => setAssignTarget(null)}
+          onAssigned={handleAssigned}
+        />
       )}
 
       {/* Pagination */}
