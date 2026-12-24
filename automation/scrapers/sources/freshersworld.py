@@ -46,13 +46,13 @@ class JobHTMLParser(HTMLParser):
 
         if is_card and self.current_job is None:
             self.current_job = {
-                "organization_name": "",
-                "title": "",
-                "description": "",
-                "experience": "",
-                "salary": "",
-                "location": "",
-                "source_url": "",
+                "organization_name": None,
+                "title": None,
+                "description": None,
+                "experience": None,
+                "salary": None,
+                "location": None,
+                "source_url": None,
                 "source_name": "freshersworld",
             }
             self.card_depth = 1
@@ -98,7 +98,7 @@ class JobHTMLParser(HTMLParser):
             if field:
                 existing = self.current_job[field]
                 self.current_job[field] = (
-                    f"{existing} {value}".strip()
+                    f"{existing} {value}".strip() if existing else value
                 )
                 break
 
@@ -119,7 +119,9 @@ class JobHTMLParser(HTMLParser):
             self.field_stack = []
 
     def handle_startendtag(self, tag, attrs):
-        pass
+        self.handle_starttag(tag, attrs)
+        if tag not in self.VOID_TAGS:
+            self.handle_endtag(tag)
 
 
 class FreshersworldScraper(BaseScraper):
@@ -175,17 +177,20 @@ class FreshersworldScraper(BaseScraper):
                 experience[1] if experience else None
             )
             job["salary_text"] = (
-                salary["normalized"] if salary else None
+                salary.get("normalized") or salary.get("original")
+                if salary
+                else None
             )
             job["location"] = location
 
             job.pop("experience")
             job.pop("salary")
 
-            job["source_url"] = urljoin(
-                self.base_url,
-                job["source_url"],
-            )
+            if job["source_url"]:
+                job["source_url"] = urljoin(
+                    self.base_url,
+                    job["source_url"],
+                )
 
             results.append(job)
 

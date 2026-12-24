@@ -1,6 +1,7 @@
 
 from pathlib import Path
 
+import automation.scrapers.sources.freshersworld as freshersworld_module
 from automation.scrapers.normalizer import normalize_salary
 from automation.scrapers.sources.freshersworld import (
     FreshersworldScraper,
@@ -64,3 +65,64 @@ def test_self_closing_tag_inside_job_card_does_not_close_card():
     assert parser.jobs[0]["title"] == "Python Developer"
     assert parser.jobs[0]["organization_name"] == "ABC Technologies"
     assert parser.jobs[0]["location"] == "Hyderabad"
+
+
+def test_missing_optional_fields_and_source_url_are_none():
+    html = """
+    <div class="job-card">
+        <span class="title">Python Developer</span>
+    </div>
+    """
+
+    scraper = FreshersworldScraper(
+        source_id="freshersworld",
+        base_url="https://www.freshersworld.com/jobs",
+    )
+    job = scraper.parse(html)[0]
+
+    assert job["organization_name"] is None
+    assert job["description"] is None
+    assert job["experience_min"] is None
+    assert job["experience_max"] is None
+    assert job["salary_text"] is None
+    assert job["location"] is None
+    assert job["source_url"] is None
+
+
+def test_salary_uses_original_key_when_normalized_key_is_missing(monkeypatch):
+    monkeypatch.setattr(
+        freshersworld_module,
+        "normalize_salary",
+        lambda _: {"original": "₹ 15,000 per month"},
+    )
+    html = """
+    <div class="job-card">
+        <span class="title">Python Developer</span>
+        <span class="salary">₹ 15,000 per month</span>
+    </div>
+    """
+
+    scraper = FreshersworldScraper(
+        source_id="freshersworld",
+        base_url="https://www.freshersworld.com",
+    )
+
+    assert scraper.parse(html)[0]["salary_text"] == "₹ 15,000 per month"
+
+
+def test_absolute_source_url_is_preserved():
+    html = """
+    <div class="job-card">
+        <span class="title">Python Developer</span>
+        <a href="https://jobs.example.com/python-developer">View job</a>
+    </div>
+    """
+
+    scraper = FreshersworldScraper(
+        source_id="freshersworld",
+        base_url="https://www.freshersworld.com",
+    )
+
+    assert scraper.parse(html)[0]["source_url"] == (
+        "https://jobs.example.com/python-developer"
+    )

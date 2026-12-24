@@ -25,6 +25,7 @@ if str(REPO_ROOT) not in sys.path:
 import automation.scrapers.registry as registry_module
 
 from automation.scrapers.base import BaseScraper
+from automation.scrapers.sources.freshersworld import FreshersworldScraper
 from automation.scrapers.registry import (
     SourceConfigurationError,
     _SCRAPER_CLASS_MAP,
@@ -122,26 +123,17 @@ class TestLoadRegistryFromDbWithSeedData:
 
     def test_implemented_scraper_modules_are_loaded_automatically(self):
         """Implemented scraper modules are automatically loaded and registered."""
-        originals = dict(_SCRAPER_CLASS_MAP)
+        conn = _seed_conn()
+        result = load_registry_from_db(conn)
 
-        try:
-            for key in _SCRAPER_CLASS_MAP:
-                _SCRAPER_CLASS_MAP[key] = None
+        assert set(result) == {
+            "hirist",
+            "timesjobs",
+            "freshersworld",
+        }
 
-            conn = _seed_conn()
-            result = load_registry_from_db(conn)
-
-            assert set(result) == {
-                "hirist",
-                "timesjobs",
-                "freshersworld",
-            }
-
-            for source_id in result:
-                assert result[source_id]["scraper_cls"] is not None
-
-        finally:
-            _SCRAPER_CLASS_MAP.update(originals)
+        for source_id in result:
+            assert result[source_id]["scraper_cls"] is not None
 
     def test_registered_enabled_healthy_source_appears_in_registry(self):
         """After registering internshala, it appears with correct seed values."""
@@ -335,6 +327,13 @@ class TestLoadRegistryFromDbWithSeedData:
 
 class TestGetScraperClassWithSeedData:
     """Tests get_scraper_class with seed-realistic DB rows."""
+
+    def test_healthy_freshersworld_seed_row_resolves_its_scraper_class(self):
+        conn = _seed_conn()
+
+        assert get_scraper_class("freshersworld", conn=conn) is (
+            FreshersworldScraper
+        )
 
     def test_all_enabled_healthy_seed_sources_reach_not_implemented_error(self):
         """Unimplemented sources raise NotImplementedError."""

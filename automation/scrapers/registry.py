@@ -28,7 +28,6 @@ Enforcement rules:
 import importlib
 import logging
 import os
-import sys
 from typing import Dict, List, Optional, Tuple, Type
 
 import psycopg
@@ -80,10 +79,7 @@ def _load_scraper_module(source_id: str) -> None:
     module_name = _SCRAPER_MODULES.get(source_id)
 
     if module_name and _SCRAPER_CLASS_MAP[source_id] is None:
-        if module_name in sys.modules:
-            importlib.reload(sys.modules[module_name])
-        else:
-            importlib.import_module(module_name)
+        importlib.import_module(module_name)
 
 
 # ---------------------------------------------------------------------------
