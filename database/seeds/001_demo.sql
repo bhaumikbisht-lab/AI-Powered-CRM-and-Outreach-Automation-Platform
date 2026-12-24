@@ -40,6 +40,7 @@ INSERT INTO sources (id, name, base_url, is_enabled, permitted_use_note, status)
     ('hackathons', 'Devpost & Unstop', 'https://unstop.com', true, 'Student hackathon competitions', 'healthy'),
     ('college_tpo', 'TPO Public Directories', 'https://colleges.example.edu', true, 'Official college placement contacts', 'healthy'),
     ('startups', 'YCombinator Workatastartup', 'https://workatastartup.com', true, 'Early stage founder hiring', 'healthy'),
+    ('wellfound', 'Wellfound', 'https://wellfound.com', true, 'Public startup and early-stage job listings', 'healthy'),
     ('cutshort', 'Cutshort', 'https://cutshort.io/', true, 'Entry level 0-2 yr jobs', 'healthy')
     ('hirist', 'Hirist', 'https://www.hirist.tech/jobs', true, 'Public 0-2 year technology job listings', 'healthy'),
     ('timesjobs', 'TimesJobs', 'https://www.timesjobs.com', true, 'Public fresher and entry-level job listings', 'healthy'),

@@ -53,16 +53,15 @@ _SCRAPER_CLASS_MAP: Dict[str, Optional[Type[BaseScraper]]] = {
     "hackathons": None,    # BE-30
     "college_tpo": None,   # BE-31
     "startups": None,      # BE-32
-    "timesjobs": None,     # BE-72
-    "instahyre": None,     # BE-70  
-    "hirist": None,        # BE-69
-    "indeed_in": None,     # BE-74
+    "wellfound": None,
+    "instahyre": None,
+    "hirist": None,
+    "timesjobs": None,
 }
 
 _SCRAPER_MODULES = {
     "cutshort": "automation.scrapers.sources.cutshort",
 }
-
 
 
 class SourceConfigurationError(ValueError):
@@ -413,11 +412,12 @@ def run_scraper(
     )
     instance = scraper_cls(source_id=key, base_url=base_url)
     return instance.run()
-
-
+# ---------------------------------------------------------------------------
 # Register implemented source scrapers
-from automation.scrapers.sources.instahyre import InstahyreScraper  # noqa: E402
-from automation.scrapers.sources.indeed_in import IndeedInScraper   # noqa: E402
+# ---------------------------------------------------------------------------
 
+from automation.scrapers.sources.wellfound import WellfoundScraper
+from automation.scrapers.sources.instahyre import InstahyreScraper
+
+register_scraper("wellfound", WellfoundScraper)
 register_scraper("instahyre", InstahyreScraper)
-register_scraper("indeed_in", IndeedInScraper)
