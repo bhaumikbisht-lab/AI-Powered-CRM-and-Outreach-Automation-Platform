@@ -129,6 +129,7 @@ class TestLoadRegistryFromDbWithSeedData:
         assert set(result) == {
             "hirist",
             "timesjobs",
+            "instahyre",
             "freshersworld",
         }
 
