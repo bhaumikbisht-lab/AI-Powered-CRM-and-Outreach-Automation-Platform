@@ -31,6 +31,9 @@ def test_freshersworld_scraper_parses_fixture():
 
     assert first_job["organization_name"] == "ABC Technologies"
     assert first_job["title"] == "Python Developer Intern"
+    assert first_job["description"] == (
+        "Looking for freshers with basic Python knowledge."
+    )
     assert first_job["experience_min"] == 0
     assert first_job["experience_max"] == 0
     assert first_job["salary_text"] == normalize_salary("₹15,000 per month")["normalized"]
@@ -38,6 +41,31 @@ def test_freshersworld_scraper_parses_fixture():
     assert first_job["source_name"] == "freshersworld"
     assert first_job["source_url"].endswith(
         "/job/python-developer-intern"
+    )
+    assert set(first_job) == {
+        "organization_name",
+        "title",
+        "description",
+        "experience_min",
+        "experience_max",
+        "salary_text",
+        "location",
+        "source_url",
+        "source_name",
+    }
+
+    second_job = jobs[1]
+    assert second_job["organization_name"] == "XYZ Solutions"
+    assert second_job["title"] == "Software Engineer Trainee"
+    assert second_job["description"] == (
+        "Entry-level software development opportunity."
+    )
+    assert second_job["experience_min"] == 0
+    assert second_job["experience_max"] == 1
+    assert second_job["salary_text"] == normalize_salary("₹3-4 LPA")["normalized"]
+    assert second_job["location"] == "Bangalore"
+    assert second_job["source_url"].endswith(
+        "/job/software-engineer-trainee"
     )
 
 
@@ -52,6 +80,7 @@ def test_self_closing_tag_inside_job_card_does_not_close_card():
     <div class="job-card">
         <span class="title">Python Developer</span>
         <svg />
+        <path />
         <span class="company">ABC Technologies</span>
         <span class="location">Hyderabad</span>
     </div>
@@ -65,6 +94,19 @@ def test_self_closing_tag_inside_job_card_does_not_close_card():
     assert parser.jobs[0]["title"] == "Python Developer"
     assert parser.jobs[0]["organization_name"] == "ABC Technologies"
     assert parser.jobs[0]["location"] == "Hyderabad"
+
+
+def test_empty_invalid_and_titleless_listings_are_ignored():
+    scraper = FreshersworldScraper(
+        source_id="freshersworld",
+        base_url="https://www.freshersworld.com",
+    )
+
+    assert scraper.parse("") == []
+    assert scraper.parse("<div class='job-card'><span>") == []
+    assert scraper.parse(
+        '<div class="job-card"><span class="company">ABC Technologies</span></div>'
+    ) == []
 
 
 def test_missing_optional_fields_and_source_url_are_none():

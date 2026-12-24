@@ -119,9 +119,8 @@ class JobHTMLParser(HTMLParser):
             self.field_stack = []
 
     def handle_startendtag(self, tag, attrs):
-        self.handle_starttag(tag, attrs)
-        if tag not in self.VOID_TAGS:
-            self.handle_endtag(tag)
+        if tag in self.VOID_TAGS:
+            self.handle_starttag(tag, attrs)
 
 
 class FreshersworldScraper(BaseScraper):
