@@ -63,8 +63,15 @@ _SCRAPER_MODULES = {
     "hirist": "automation.scrapers.sources.hirist",
     "timesjobs": "automation.scrapers.sources.timesjobs",
     "freshersworld": "automation.scrapers.sources.freshersworld",
+    "wellfound": None,
+    "instahyre": None,
+    "hirist": None,
+    "timesjobs": None,
 }
 
+_SCRAPER_MODULES = {
+    "cutshort": "automation.scrapers.sources.cutshort",
+}
 
 
 class SourceConfigurationError(ValueError):
@@ -417,9 +424,12 @@ def run_scraper(
     )
     instance = scraper_cls(source_id=key, base_url=base_url)
     return instance.run()
-
-
+# ---------------------------------------------------------------------------
 # Register implemented source scrapers
-from automation.scrapers.sources.instahyre import InstahyreScraper  # noqa: E402
+# ---------------------------------------------------------------------------
 
+from automation.scrapers.sources.wellfound import WellfoundScraper
+from automation.scrapers.sources.instahyre import InstahyreScraper
+
+register_scraper("wellfound", WellfoundScraper)
 register_scraper("instahyre", InstahyreScraper)

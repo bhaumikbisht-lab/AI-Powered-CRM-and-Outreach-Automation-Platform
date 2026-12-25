@@ -5,6 +5,38 @@ Integration-style tests for automation/scrapers/registry.py (BE-22).
 These tests exercise load_registry_from_db and run_scraper using
 mock connections seeded with the exact source rows from 001_demo.sql.
 No real database connection is required; all DB I/O is mocked.
+
+Seed data reference (database/seeds/001_demo.sql):
+    ('internshala', 'Internshala',              is_enabled=True,  status='healthy')
+    ('naukri',      'Naukri Freshers',           is_enabled=True,  status='healthy')
+    ('apna',        'Apna Jobs',                 is_enabled=True,  status='healthy')
+    ('workindia',   'WorkIndia',                 is_enabled=True,  status='healthy')
+    ('shine',       'Shine Freshers',            is_enabled=False, status='healthy')  <- disabled
+    ('hackathons',  'Devpost & Unstop',          is_enabled=True,  status='healthy')
+    ('hirist',      'Hirist',                     is_enabled=True,  status='healthy')
+    ('timesjobs',   'TimesJobs',                   is_enabled=True,  status='healthy')
+    ('wellfound',   'Wellfound',                   is_enabled=True,  status='healthy')
+    ('instahyre',   'Instahyre',                   is_enabled=True,  status='healthy')
+    ('college_tpo', 'TPO Public Directories',    is_enabled=True,  status='healthy')
+    ('startups',    'YCombinator Workatastartup',is_enabled=True,  status='healthy')
+    ('naukri',      'Naukri Freshers',          is_enabled=True,  status='healthy')
+    ('apna',        'Apna Jobs',                is_enabled=True,  status='healthy')
+    ('workindia',   'WorkIndia',                is_enabled=True,  status='healthy')
+    ('shine',       'Shine Freshers',           is_enabled=False, status='healthy')  <- disabled
+    ('hackathons',  'Devpost & Unstop',         is_enabled=True,  status='healthy')
+    ('college_tpo', 'TPO Public Directories',   is_enabled=True,  status='healthy')
+    ('startups',    'YCombinator Workatastartup',is_enabled=True, status='healthy')
+    ('hirist',      'Hirist',                   is_enabled=True,  status='healthy')
+    ('cutshort',    'Cutshort',                 is_enabled=True,  status='healthy')  
+    ('timesjobs',   'TimesJobs',                is_enabled=True,  status='healthy')
+    ('instahyre',   'Instahyre',                is_enabled=True,  status='healthy')
+    ('indeed_in',   'Indeed India',             is_enabled=False, status='healthy')  <- disabled pending ToS review
+
+
+Key contract being tested:
+  - ``load_registry_from_db`` only returns sources that are approved, enabled,
+    healthy, AND have a concrete (non-None) scraper class registered.
+  - ``run_scraper`` enforces all gates in a single atomic DB read.
 """
 
 import sys
@@ -70,6 +102,30 @@ _ALL_SEED_SOURCE_IDS = {
     "internshala", "naukri", "apna", "workindia",
     "shine", "hackathons", "college_tpo", "startups",
     "hirist", "timesjobs", "instahyre", "freshersworld",
+# Mirror of 001_demo.sql sources rows — only the enabled ones (WHERE is_enabled = TRUE).
+# 'shine' and 'indeed_in' are excluded because is_enabled=FALSE in the seed.
+_SEED_ENABLED_ROWS: List[tuple] = [
+    ("apna",        "Apna Jobs",                  "https://apna.co",                    True, "healthy"),
+    ("college_tpo", "TPO Public Directories",      "https://colleges.example.edu",        True, "healthy"),
+    ("hackathons",  "Devpost & Unstop",            "https://unstop.com",                  True, "healthy"),
+    ("hirist",      "Hirist",                     "https://www.hirist.tech/jobs",       True, "healthy"),
+    ("internshala", "Internshala",                 "https://internshala.com",             True, "healthy"),
+    ("naukri",      "Naukri Freshers",             "https://www.naukri.com/fresher-jobs", True, "healthy"),
+    ("startups",    "YCombinator Workatastartup",  "https://workatastartup.com",          True, "healthy"),
+    ("workindia",   "WorkIndia",                   "https://www.workindia.in",             True, "healthy"),
+    ("wellfound",   "Wellfound",                   "https://wellfound.com",                 True, "healthy"),
+    ("timesjobs",   "TimesJobs",                   "https://www.timesjobs.com",           True, "healthy"),
+    ("instahyre",   "Instahyre",                   "https://www.instahyre.com",           True, "healthy"),
+    ("cutshort",    "Cutshort",                    "https://cutshort.io/",                 True, "healthy"),
+]
+
+
+# All source IDs present in the seed (enabled + disabled)
+_ALL_SEED_SOURCE_IDS = {
+    "internshala", "naukri", "apna", "workindia",
+    "shine", "hackathons", "college_tpo", "startups",
+    "wellfound", "hirist", "timesjobs", "instahyre",
+    "shine", "hackathons", "college_tpo", "startups", "hirist", "cutshort", "timesjobs", "instahyre", "indeed_in",
 }
 
 _ENABLED_SEED_SOURCE_IDS = {row[0] for row in _SEED_ENABLED_ROWS}
@@ -283,6 +339,10 @@ class TestLoadRegistryFromDbWithSeedData:
 
     def test_all_eleven_enabled_seed_sources_can_appear_when_all_registered(self):
         """If every scraper is registered, all 11 enabled seed sources appear."""
+    def test_all_enabled_seed_sources_can_appear_when_all_registered(self):
+        """
+        If every scraper is registered, all enabled seed sources appear.
+        """
         originals = dict(_SCRAPER_CLASS_MAP)
 
         try:
@@ -347,6 +407,16 @@ class TestGetScraperClassWithSeedData:
                 "instahyre",
                 "freshersworld",
             }:
+        """
+        Enabled sources without a scraper implementation reach
+        NotImplementedError; skip implemented sources.
+        ('indeed_in' is disabled pending ToS review; add it here and to
+        _SEED_ENABLED_ROWS if enabled in 001_demo.sql.)
+        """
+        for source_id in _ENABLED_SEED_SOURCE_IDS:
+            conn = _seed_conn()
+            if source_id in {"hirist", "timesjobs", "instahyre", "wellfound"}:
+            if source_id in {"hirist", "timesjobs", "cutshort", "instahyre"}:
                 continue
 
             with pytest.raises(
