@@ -53,6 +53,16 @@ _SCRAPER_CLASS_MAP: Dict[str, Optional[Type[BaseScraper]]] = {
     "hackathons": None,    # BE-30
     "college_tpo": None,   # BE-31
     "startups": None,      # BE-32
+    "timesjobs": None,     # BE-72
+    "instahyre": None,     # BE-70
+    "hirist": None,        # BE-69
+    "freshersworld": None,  # BE-73
+}
+
+_SCRAPER_MODULES = {
+    "hirist": "automation.scrapers.sources.hirist",
+    "timesjobs": "automation.scrapers.sources.timesjobs",
+    "freshersworld": "automation.scrapers.sources.freshersworld",
     "wellfound": None,
     "instahyre": None,
     "hirist": None,
@@ -74,6 +84,7 @@ class SourceConfigurationError(ValueError):
 def _load_scraper_module(source_id: str) -> None:
     """Import an implemented scraper module so it can self-register."""
     module_name = _SCRAPER_MODULES.get(source_id)
+
     if module_name and _SCRAPER_CLASS_MAP[source_id] is None:
         importlib.import_module(module_name)
 
@@ -267,6 +278,7 @@ def load_registry_from_db(conn: psycopg.Connection) -> Dict[str, dict]:
     db_sources = fetch_enabled_sources(conn)
     registry: Dict[str, dict] = {}
 
+    # Load implemented scraper modules so they can self-register.
     for source_id in _SCRAPER_MODULES:
         _load_scraper_module(source_id)
 
