@@ -1,4 +1,3 @@
-
 import pytest
 from unittest.mock import patch
 
@@ -50,6 +49,7 @@ def test_list_leads_passes_filters(client):
             "/api/v1/leads",
             params={
                 "source": "Internshala",
+                "opportunity_type": "hackathon",
                 "experience_min": 1,
                 "experience_max": 5,
                 "score_band": "high",
@@ -66,6 +66,7 @@ def test_list_leads_passes_filters(client):
     filters = mock_list.call_args.kwargs["filters"]
 
     assert filters["source"] == "Internshala"
+    assert filters["opportunity_type"] == "hackathon"
     assert filters["experience_min"] == 1
     assert filters["experience_max"] == 5
     assert filters["score_band"] == "high"
@@ -158,9 +159,10 @@ def test_get_missing_lead_returns_standard_404(client):
 
     assert response.status_code == 404
 
+    # API contract returns status, code and message at the top level.
     data = response.json()
 
     assert data["status"] == 404
     assert data["code"] == "RESOURCE_NOT_FOUND"
-    assert "message" in data
+    assert data["message"] == "The requested resource was not found."
     assert "correlation_id" in data

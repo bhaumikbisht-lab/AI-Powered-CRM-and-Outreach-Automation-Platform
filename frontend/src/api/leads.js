@@ -214,6 +214,7 @@ export async function getLeadById(id) {
   }
 }
 
+<<<<<<< HEAD
 /* ----------------------------------------------------------------------------
  * Lead assignment (FE-37, depends on BE-63)
  *
@@ -296,4 +297,17 @@ export async function assignLead(leadId, userId) {
   })
   const updated = data?.lead || data || {}
   return { id: leadId, ...updated, assigned_to: updated.assigned_to ?? userId }
+=======
+export async function claimLead(id) {
+  if (USE_MOCKS) {
+    return {
+      success: true,
+      lead_id: id,
+    }
+  }
+
+  return apiClient(`/leads/${id}/claim`, {
+    method: 'POST',
+  })
+>>>>>>> upstream/main
 }

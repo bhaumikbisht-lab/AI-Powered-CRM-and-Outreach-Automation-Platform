@@ -1,7 +1,7 @@
 # Remaining Tasks Master Sheet (For Interns & Captain)
 
 > **AI-Powered Lead Intelligence, CRM & Outreach Automation Platform**  
-> *Filtered task sheet containing **123 tracked tickets** (117 active remaining tasks + 6 deprecated/out-of-scope) ready to be assigned to interns. Each ticket includes exact file targets, step-by-step instructions, out-of-scope boundaries, and reviewer acceptance criteria.*
+> *Filtered task sheet containing **123 tracked tickets** (102 active remaining tasks + 15 completed in PR #26/#28 + 6 deprecated/out-of-scope) ready to be assigned to interns. Each ticket includes exact file targets, step-by-step instructions, out-of-scope boundaries, and reviewer acceptance criteria.*
 
 ---
 
@@ -269,7 +269,7 @@
 
 ### FE-22. AI Draft Review & Editor Screen
 - **Domain**: Frontend
-- **Assigned to**: DEPRECATED / OUT OF SCOPE (Removed per management walkthrough)
+- **Assigned to**: Completed & Verified (PR #26)
 - **Files**: `frontend/src/pages/CampaignManager/DraftEditor.jsx`
 - **Label**: `frontend`
 - **Size**: L (Large ~1 week)
@@ -520,7 +520,7 @@
 
 ### FE-36. Prominent Apply URL & Quick-Claim Action on Job Leads Table
 - **Domain**: Frontend
-- **Assigned to**: TBD
+- **Assigned to**: Completed & Verified (PR #28)
 - **Files**: `frontend/src/pages/LeadPipeline/LeadTable.jsx`, `frontend/src/pages/LeadPipeline/LeadDetailDrawer.jsx`
 - **Label**: `frontend`
 - **Size**: S (Small ~1 day)
@@ -564,7 +564,7 @@
 
 ### FE-38. Dedicated Hackathons Page (Location & Event Dates)
 - **Domain**: Frontend
-- **Assigned to**: TBD
+- **Assigned to**: Completed & Verified (PR #28)
 - **Files**: `frontend/src/pages/Hackathons/index.jsx`, `frontend/src/App.jsx`, `frontend/src/components/layout/Sidebar.jsx`
 - **Label**: `frontend`
 - **Size**: M (Medium ~2-3 days)
@@ -586,7 +586,7 @@
 
 ### FE-39. Dedicated HR Contacts Directory Page
 - **Domain**: Frontend
-- **Assigned to**: TBD
+- **Assigned to**: Completed & Verified (PR #28)
 - **Files**: `frontend/src/pages/HRContacts/index.jsx`, `frontend/src/api/contacts.js`, `frontend/src/App.jsx`, `frontend/src/components/layout/Sidebar.jsx`
 - **Label**: `frontend`
 - **Size**: M (Medium ~2-3 days)
@@ -608,7 +608,7 @@
 
 ### FE-40. Built-In Contact Enrichment Panel inside My Leads
 - **Domain**: Frontend
-- **Assigned to**: TBD
+- **Assigned to**: Completed & Verified (PR #28)
 - **Files**: `frontend/src/pages/MyLeads/index.jsx`, `frontend/src/pages/MyLeads/EnrichContactPanel.jsx`
 - **Label**: `frontend`
 - **Size**: M (Medium ~2-3 days)
@@ -629,7 +629,7 @@
 
 ### FE-41. Admin API Keys & Scraper Army Management UI
 - **Domain**: Frontend
-- **Assigned to**: TBD
+- **Assigned to**: Completed & Verified (PR #28)
 - **Files**: `frontend/src/pages/Admin/Settings.jsx`, `frontend/src/pages/Admin/Sources.jsx`, `frontend/src/App.jsx`
 - **Label**: `frontend`
 - **Size**: M (Medium ~2-3 days)
@@ -711,7 +711,7 @@
 
 ### FE-45. Global Quick-Search Command Palette (`Ctrl+K`)
 - **Domain**: Frontend
-- **Assigned to**: TBD
+- **Assigned to**: Completed & Verified (PR #28)
 - **Files**: `frontend/src/components/common/CommandPalette.jsx`
 - **Label**: `frontend`
 - **Size**: M (Medium ~2-3 days)
@@ -1212,7 +1212,7 @@
 
 ### BE-46. Pre-Send Validation Checks
 - **Domain**: Backend Core
-- **Assigned to**: TBD
+- **Assigned to**: Completed & Verified (PR #26)
 - **Files**: `backend/app/services/dispatch_service.py`
 - **Label**: `backend-core`
 - **Size**: L (Large ~1 week)
@@ -1235,7 +1235,7 @@
 
 ### BE-47. Email Provider Integration
 - **Domain**: Backend Core
-- **Assigned to**: TBD
+- **Assigned to**: Completed & Verified (PR #26)
 - **Files**: `backend/app/integrations/email_provider.py`
 - **Label**: `backend-core`
 - **Size**: M (Medium ~2-3 days)
@@ -1255,7 +1255,7 @@
 
 ### BE-48. Provider Callback Webhook
 - **Domain**: Backend Core
-- **Assigned to**: TBD
+- **Assigned to**: Completed & Verified (PR #26)
 - **Files**: `backend/app/api/v1/callbacks.py`
 - **Label**: `backend-core`
 - **Size**: M (Medium ~2-3 days)
@@ -1275,7 +1275,7 @@
 
 ### BE-49. Suppression Service and Endpoints
 - **Domain**: Backend Core
-- **Assigned to**: TBD
+- **Assigned to**: Completed & Verified (PR #26)
 - **Files**: `backend/app/api/v1/suppression.py`, `backend/app/services/suppression_service.py`
 - **Label**: `backend-core`
 - **Size**: M (Medium ~2-3 days)
@@ -1458,7 +1458,7 @@
 
 ### BE-60. Oracle VM Setup Guide & Caddy Config
 - **Domain**: Backend Automation
-- **Assigned to**: TBD
+- **Assigned to**: Completed & Verified (PR #28)
 - **Files**: `infra/oracle-vm-setup.md`, `infra/caddy/Caddyfile`
 - **Label**: `infra`
 - **Size**: M (Medium ~2-3 days)
@@ -1474,7 +1474,7 @@
 
 ### BE-61. Hackathon Location & Event Date Schema + API Support
 - **Domain**: Backend Core & Database
-- **Assigned to**: TBD
+- **Assigned to**: Completed & Verified (PR #28)
 - **Files**: `database/migrations/009_hackathon_fields.sql`, `backend/app/repositories/leads_repo.py`, `backend/app/api/v1/leads.py`
 - **Label**: `backend-core`, `database`
 - **Size**: M (Medium ~2-3 days)
@@ -1495,7 +1495,7 @@
 
 ### BE-62. HR Contacts Directory API (`GET /contacts`)
 - **Domain**: Backend Core
-- **Assigned to**: TBD
+- **Assigned to**: Completed & Verified (PR #28)
 - **Files**: `backend/app/api/v1/contacts.py`, `backend/app/repositories/contacts_repo.py`, `backend/app/main.py`
 - **Label**: `backend-core`
 - **Size**: M (Medium ~2-3 days)
@@ -1515,7 +1515,7 @@
 
 ### BE-63. Admin Team-Member Search & Lead Assignment Endpoint
 - **Domain**: Backend Core
-- **Assigned to**: TBD
+- **Assigned to**: Completed & Verified (PR #28)
 - **Files**: `backend/app/api/v1/leads.py`, `backend/app/api/v1/users.py`
 - **Label**: `backend-core`
 - **Size**: M (Medium ~2-3 days)

@@ -1,3 +1,4 @@
+import { CommandPalette } from './components/common/CommandPalette'
 import React, { useState, useEffect } from 'react'
 import {
   BrowserRouter,
@@ -13,6 +14,7 @@ import LeadPipelinePage from './pages/LeadPipeline/index'
 import EnrichmentQueuePage from './pages/EnrichmentQueue/index'
 import KitchenSinkPage from './pages/_Kitchen/index'
 import ApprovalPage from './pages/CampaignManager/Approval'
+import DraftEditorPage from './pages/CampaignManager/DraftEditorPage'
 import History from './pages/EnrichmentQueue/History'
 import SourcesPage from './pages/Admin/Sources'
 import SuppressionPage from './pages/Suppression/index'
@@ -23,6 +25,10 @@ import Outcomes from './pages/CampaignManager/Outcomes'
 import SystemHealthDashboard from './pages/SystemHealth/index'
 import ErrorCenterPage from './pages/ErrorCenter/index'
 import UsersPage from './pages/Admin/Users'
+import HRContactsPage from './pages/HRContacts/index'
+import SettingsPage from './pages/Admin/Settings'
+import HackathonsPage from './pages/Hackathons'
+import MyLeadsPage from './pages/MyLeads/index'
 
 
 function PlaceholderPage({ title, description, roleRequirement }) {
@@ -95,6 +101,7 @@ function MainLayout({ user, onLogout, children }) {
       <Sidebar userRole={user?.role || null} />
       <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minWidth: 0, overflowY: 'auto' }}>
         <Header user={user} onLogout={onLogout} />
+        <CommandPalette userRole={user?.role} />
         <main style={{ flex: 1 }}>{children}</main>
       </div>
     </div>
@@ -150,15 +157,12 @@ export default function App() {
             }
           />
           <Route path="/kitchen" element={<KitchenSinkPage />} />
+          <Route path="/hackathons" element={currentUser ? <HackathonsPage /> : <Navigate to="/login" replace />} />
           <Route
             path="/my-leads"
             element={
               currentUser ? (
-                <PlaceholderPage
-                  title="My Assigned Leads (FE-14)"
-                  description="Review and manage fresher opportunities claimed by or assigned to you."
-                  roleRequirement="researcher, admin"
-                />
+                <MyLeadsPage currentUser={currentUser} />
               ) : (
                 <Navigate to="/login" replace />
               )
@@ -178,6 +182,12 @@ export default function App() {
             path="/enrichment/history"
             element={
               currentUser ? <History /> : <Navigate to="/login" replace />
+            }
+          />
+          <Route
+            path="/hr-contacts"
+            element={
+              currentUser ? <HRContactsPage /> : <Navigate to="/login" replace />
             }
           />
           <Route
@@ -204,11 +214,7 @@ export default function App() {
             path="/campaigns"
             element={
               currentUser ? (
-                <PlaceholderPage
-                  title="Campaign Manager & AI Draft Review (FE-21, FE-22)"
-                  description="Review audience qualification, inspect Gemini Flash drafts, and approve outreach."
-                  roleRequirement="campaign_manager, admin"
-                />
+                      <DraftEditorPage />
               ) : (
                 <Navigate to="/login" replace />
               )
@@ -304,6 +310,18 @@ export default function App() {
               )
             }
           />
+
+          <Route
+            path="/admin/settings"
+            element={
+              currentUser ? (
+                <SettingsPage currentUser={currentUser} />
+              ) : (
+                <Navigate to="/login" replace />
+              )
+            }
+          />
+          
           <Route path="/" element={<Navigate to="/pipeline" replace />} />
           <Route
             path="*"

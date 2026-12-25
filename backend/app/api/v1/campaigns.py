@@ -1,6 +1,4 @@
-"""
-Campaign Management and AI Draft Generation Router.
-"""
+"""Campaign Management and AI Draft Generation Router."""
 
 from typing import Annotated, Literal
 from uuid import UUID
@@ -22,12 +20,28 @@ from backend.app.services.draft_service import (
 )
 
 router = APIRouter(prefix="/campaigns", tags=["Campaigns & Drafts"])
-CampaignUser = Annotated[dict, Depends(require_roles(["admin", "campaign_manager"]))]
+
+CampaignUser = Annotated[
+    dict, Depends(require_roles(["admin", "campaign_manager"]))
+]
 CampaignStatus = Literal["draft", "active", "paused", "completed"]
 CampaignName = Annotated[
-    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=255, pattern=r"^[^\x00]*$")
+    str,
+    StringConstraints(
+        strip_whitespace=True,
+        min_length=1,
+        max_length=255,
+        pattern=r"^[^\x00]*$",
+    ),
 ]
-CampaignPurpose = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, pattern=r"^[^\x00]*$")]
+CampaignPurpose = Annotated[
+    str,
+    StringConstraints(
+        strip_whitespace=True,
+        min_length=1,
+        pattern=r"^[^\x00]*$",
+    ),
+]
 DailyLimit = Annotated[int, Field(strict=True, ge=1, le=2_147_483_647)]
 
 
@@ -41,9 +55,10 @@ class CampaignCreate(BaseModel):
 
 
 class CampaignUpdate(TypedDict, total=False):
-    """Each key may be omitted. Supplied values must satisfy the create rules."""
-
-    __pydantic_config__ = ConfigDict(extra="forbid", json_schema_extra={"minProperties": 1})
+    __pydantic_config__ = ConfigDict(
+        extra="forbid",
+        json_schema_extra={"minProperties": 1},
+    )
     name: CampaignName
     purpose: CampaignPurpose
     status: CampaignStatus
@@ -69,9 +84,16 @@ def list_campaigns(current_user: CampaignUser):
     return campaigns_repo.list_campaigns()
 
 
-@router.post("", response_model=CampaignSummary, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "",
+    response_model=CampaignSummary,
+    status_code=status.HTTP_201_CREATED,
+)
 def create_campaign(payload: CampaignCreate, current_user: CampaignUser):
-    return campaigns_repo.create_campaign(**payload.model_dump(), created_by=current_user["id"])
+    return campaigns_repo.create_campaign(
+        **payload.model_dump(),
+        created_by=current_user["id"],
+    )
 
 
 @router.get("/{id}", response_model=CampaignSummary)
@@ -83,9 +105,17 @@ def get_campaign(id: UUID, current_user: CampaignUser):
 
 
 @router.patch("/{id}", response_model=CampaignSummary)
-def update_campaign(id: UUID, payload: CampaignUpdate, current_user: CampaignUser):
+def update_campaign(
+    id: UUID,
+    payload: CampaignUpdate,
+    current_user: CampaignUser,
+):
     if not payload:
-        raise HTTPException(status_code=422, detail="Provide at least one campaign field to update.")
+        raise HTTPException(
+            status_code=422,
+            detail="Provide at least one campaign field to update.",
+        )
+
     campaign = campaigns_repo.update_campaign(id, **payload)
     if campaign is None:
         raise ResourceNotFoundError("Campaign", str(id))
@@ -97,15 +127,19 @@ def delete_campaign(id: UUID, current_user: CampaignUser):
     try:
         deleted = campaigns_repo.delete_campaign(id)
     except ForeignKeyViolation as exc:
-        raise ConflictError("Campaign is referenced by outreach history and cannot be deleted.") from exc
+        raise ConflictError(
+            "Campaign is referenced by outreach history and cannot be deleted."
+        ) from exc
+
     if not deleted:
         raise ResourceNotFoundError("Campaign", str(id))
+
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.post("/{id}/drafts", status_code=status.HTTP_200_OK)
 def generate_draft(
-    id: str,
+    id: UUID,
     payload: DraftRequest,
     current_user: dict = Depends(
         require_roles(["admin", "campaign_manager"])
